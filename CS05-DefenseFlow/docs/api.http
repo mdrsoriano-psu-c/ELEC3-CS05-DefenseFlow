@@ -1,0 +1,22 @@
+@base = http://localhost:3000/api
+GET {{base}}/health
+### login (client must retain Set-Cookie)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"email":"student01@example.test","password":"DefenseDemo!26"}
+### own groups
+GET {{base}}/groups
+### validation error
+POST {{base}}/groups
+Content-Type: application/json
+
+{"title":"","members":"Demo"}
+### missing record
+GET {{base}}/groups/999999
+### panel availability
+GET {{base}}/availability
+### live holiday service
+GET {{base}}/holidays?year=2026
+### defense records
+GET {{base}}/defenses

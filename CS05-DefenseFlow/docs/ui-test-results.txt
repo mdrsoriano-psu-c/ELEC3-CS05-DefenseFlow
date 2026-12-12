@@ -1,0 +1,7 @@
+PASS coordinator, navigation, theme toggle and storage write, mobile overflow, password toggle, mock holiday data
+PASS student role navigation
+PASS panel role navigation
+PASS docs/architecture.html theme toggle
+PASS docs/compare.html theme toggle
+PASS no JavaScript page errors
+Method: Chromium rendered the actual HTML/CSS/JS inline and used a bridge to the local native Node.js server with a seeded in-memory SQLite database. Direct browser navigation to localhost is blocked by environment policy. Storage was simulated to verify the toggle writes and restores a saved mode; actual browser reload persistence remains to be checked on a normal localhost deployment. Holiday API was mocked; no live hosting or external API verification was performed.
