@@ -1,5 +1,5 @@
 # 1. DefenseFlow — CS-05 Capstone Defense Scheduling System
-A Node.js scheduling workspace for capstone groups, panel members and coordinators. **Deployment:** Render service `defenseflow-psu` showed a successful v1.1 deployment on December 12, 2026 (user-provided screenshot). The v1.4 update is locally tested; its public URL and new deployment must be verified.
+A Node.js scheduling workspace for capstone groups, panel members and coordinators. **Deployment:** Render service `defenseflow-psu` showed a successful v1.1 deployment on December 12, 2026 (user-provided screenshot). The v1.4 update was pushed to GitHub; 38/38 local tests and GitHub Actions run #1 passed. Configured service URL: https://defenseflow-psu.onrender.com (latest live workflows and deployment still require verification).
 
 ## 2. Problem, objectives and intended users
 Manual scheduling can lead to overlapping rooms, panel unavailability, inconsistent dates and difficulty tracking approval. DefenseFlow centralizes requests, validates proposed time windows, prevents conflicts, and lets students and panel members view confirmed schedules. Intended users: students (group registration and requests), panel members (availability and assigned defenses), coordinators (review, scheduling and decisions). Design assumptions: one assigned panelist per defense, weekdays 08:00–17:00 PHT, minimum 30 minutes, three defense rooms (Room 1–3), automatic scheduling excludes 12:00–13:00 lunch, no fees. Confirm the institutional policy with the instructor before treating these assumptions as official.
@@ -27,13 +27,13 @@ Premium UI update: role-aware sidebar, separate workspace views, real status met
 See [Scheduling update and CSV workflow](docs/SCHEDULING_UPDATE.md). Dashboard screenshots from the previous premium UI are retained as historical comparison evidence.
 
 ## 4. Tech stack
-Node.js 22.13+ (tested on 22.16.0), JavaScript ES modules, Express 5, Helmet 8, Node built-ins (http, fs, path, crypto, sqlite, url), SQLite via `node:sqlite`, HTML/CSS/vanilla JS, Node `node:test` and `node:assert/strict`. Render is the selected host; v1.1 deployment was reported successful. v1.4 deployment pending. Offline review adapter is a separate native HTTP adapter; it uses the same service and API handlers, not a replacement for Express on normal startup. SQLite operations are short synchronous calls in this small demo; file and external HTTP I/O use asynchronous calls. `node:sqlite` emits an experimental warning in Node 22.
+Node.js 22.13+ (tested on 22.16.0), JavaScript ES modules, Express 5, Helmet 8, Node built-ins (http, fs, path, crypto, sqlite, url), SQLite via `node:sqlite`, HTML/CSS/vanilla JS, Node `node:test` and `node:assert/strict`. Render is the selected host; v1.1 deployment was reported successful. v1.4 CI passed; latest Render deployment verification pending. Offline review adapter is a separate native HTTP adapter; it uses the same service and API handlers, not a replacement for Express on normal startup. SQLite operations are short synchronous calls in this small demo; file and external HTTP I/O use asynchronous calls. `node:sqlite` emits an experimental warning in Node 22.
 
 ## 5. System architecture
 Open `/architecture` in the running application. Repository page: [docs/architecture.html](docs/architecture.html) (open through server for styles). Diagram:
 ```mermaid
 flowchart TD
-  A[Student / Panel / Coordinator] -->|HTTPS / HTML| B[Render - v1.4 deployment pending]
+  A[Student / Panel / Coordinator] -->|HTTPS / HTML| B[Render - v1.4 live verification pending]
   B --> C[Responsive frontend]
   C -->|fetch JSON / session cookie| D[Express + Helmet / custom middleware]
   D --> E[Account verification, API routes and scheduling services]
@@ -176,7 +176,11 @@ Run `npm test`. 38 passing tests recorded locally on Node 22.16.0; coverage incl
 Previous premium UI test screenshot (20 tests): ![Historical test output](docs/screenshots/test-results.png)
 
 ## 13. Deployment
-Render Web Service (Node 22.13+, build `npm install`, start `npm start`, health path `/api/health`). The v1.1 deployment screenshot showed a successful deployment and HTTP 200 health check. v1.4 has not been redeployed or externally verified. Set the environment variables from section 10 and [email verification setup](docs/EMAIL_VERIFICATION.md) **before** pushing. A free Render filesystem is ephemeral: use synthetic demo data only; do not accept real school records without durable storage. Verify health, registration approval, profile, role login, holiday API, scheduling and mobile UI. Add the confirmed URL to README, GitHub About and the sign-up sheet.
+Render Web Service (Node 22.13+, build `npm install`, start `npm start`, health path `/api/health`). The v1.1 deployment screenshot showed a successful deployment and HTTP 200 health check. v1.4 was pushed to GitHub and GitHub Actions run #1 succeeded (commit `ebf7a32`, main branch). Local unit tests: 38 passed, 0 failed. The latest Render deployment and automatic deployment setting still require confirmation.
+
+**CI/CD pipeline:** Local development → `npm test` → GitHub → GitHub Actions (`npm ci`, `npm test`, working directory `CS05-DefenseFlow`) → Render (After CI Checks Pass, when enabled) → live smoke tests. Workflow: https://github.com/mdrsoriano-psu-c/ELEC3-CS05-DefenseFlow/actions. Configure Render root directory `CS05-DefenseFlow`. Keep intentionally failing AI-slop tests outside the deployment gate.
+
+ Set the environment variables from section 10 and [email verification setup](docs/EMAIL_VERIFICATION.md) **before** pushing. A free Render filesystem is ephemeral: use synthetic demo data only; do not accept real school records without durable storage. Verify health, registration approval, profile, role login, holiday API, scheduling and mobile UI. Add the confirmed URL to README, GitHub About and the sign-up sheet.
 
 See [v1.4 notification and PWA setup](docs/NOTIFICATIONS_PWA.md) for exact rollout and smoke-test instructions.
 
