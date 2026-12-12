@@ -1,214 +1,262 @@
-
-> cs05-defenseflow@1.1.0 test
-> node --test
-
 TAP version 13
-# (node:1119) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:1339) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: photo rules and password boundaries
+ok 1 - photo rules and password boundaries
+  ---
+  duration_ms: 1.83344
+  type: 'test'
+  ...
+# Subtest: legacy migration preserves users and flags real identities pending
+ok 2 - legacy migration preserves users and flags real identities pending
+  ---
+  duration_ms: 19.183173
+  type: 'test'
+  ...
+# Subtest: real mode: verification, role controls, data isolation, profile, password and session invalidation
+ok 3 - real mode: verification, role controls, data isolation, profile, password and session invalidation
+  ---
+  duration_ms: 1327.872927
+  type: 'test'
+  ...
+# Subtest: email codes: expiry, retry cap, resend cooldown, hashed storage and one-time consumption
+ok 4 - email codes: expiry, retry cap, resend cooldown, hashed storage and one-time consumption
+  ---
+  duration_ms: 373.655916
+  type: 'test'
+  ...
+# Subtest: Brevo adapter: successful mocked delivery, provider rejection, missing configuration
+ok 5 - Brevo adapter: successful mocked delivery, provider rejection, missing configuration
+  ---
+  duration_ms: 0.751027
+  type: 'test'
+  ...
+# (node:1340) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: seed 20 per role/table and idempotency
-ok 1 - seed 20 per role/table and idempotency
+ok 6 - seed 20 per role/table and idempotency
   ---
-  duration_ms: 53.344511
+  duration_ms: 54.497892
   type: 'test'
   ...
 # Subtest: API workflow: signup, login, create, edit, conflict, approve, calendar, delete, permissions
-ok 2 - API workflow: signup, login, create, edit, conflict, approve, calendar, delete, permissions
+ok 7 - API workflow: signup, login, create, edit, conflict, approve, calendar, delete, permissions
   ---
-  duration_ms: 390.966815
+  duration_ms: 489.152961
   type: 'test'
   ...
-# (node:1120) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:1341) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: notifications API: approval, linked student, private inbox, read, reschedule and cancel
+ok 8 - notifications API: approval, linked student, private inbox, read, reschedule and cancel
+  ---
+  duration_ms: 528.781291
+  type: 'test'
+  ...
+# Subtest: real email queue sends only verified approved recipients and retries failure without losing notices
+ok 9 - real email queue sends only verified approved recipients and retries failure without losing notices
+  ---
+  duration_ms: 3.399489
+  type: 'test'
+  ...
+# Subtest: Brevo schedule mail adapter has correct payload and rejects provider errors
+ok 10 - Brevo schedule mail adapter has correct payload and rejects provider errors
+  ---
+  duration_ms: 0.899209
+  type: 'test'
+  ...
+# (node:1372) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: CSV imports busy time and blank date rows with BOM / CRLF
-ok 3 - CSV imports busy time and blank date rows with BOM / CRLF
+ok 11 - CSV imports busy time and blank date rows with BOM / CRLF
   ---
-  duration_ms: 9.972451
+  duration_ms: 9.780831
   type: 'test'
   ...
 # Subtest: CSV rejects invalid dates, times, blank mix, weekends, wrong headers and empty uploads
-ok 4 - CSV rejects invalid dates, times, blank mix, weekends, wrong headers and empty uploads
+ok 12 - CSV rejects invalid dates, times, blank mix, weekends, wrong headers and empty uploads
   ---
-  duration_ms: 0.742073
+  duration_ms: 0.75997
   type: 'test'
   ...
 # Subtest: free windows merge overlap and clip class hours to office hours
-ok 5 - free windows merge overlap and clip class hours to office hours
+ok 13 - free windows merge overlap and clip class hours to office hours
   ---
-  duration_ms: 0.47523
+  duration_ms: 0.295583
   type: 'test'
   ...
 # Subtest: import persists and re-imports only listed dates; busy time blocks manual availability
-ok 6 - import persists and re-imports only listed dates; busy time blocks manual availability
+ok 14 - import persists and re-imports only listed dates; busy time blocks manual availability
   ---
-  duration_ms: 13.709746
+  duration_ms: 10.866929
   type: 'test'
   ...
 # Subtest: conflicting reimport is atomic and preserves existing reservations
-ok 7 - conflicting reimport is atomic and preserves existing reservations
+ok 15 - conflicting reimport is atomic and preserves existing reservations
   ---
-  duration_ms: 1.493225
+  duration_ms: 2.424627
   type: 'test'
   ...
 # Subtest: three rooms run concurrently, fourth group waits; panel/room cannot overlap
-ok 8 - three rooms run concurrently, fourth group waits; panel/room cannot overlap
+ok 16 - three rooms run concurrently, fourth group waits; panel/room cannot overlap
   ---
-  duration_ms: 5.454484
+  duration_ms: 4.419449
   type: 'test'
   ...
 # Subtest: automatic plan excludes busy teaching, lunch, holidays, existing bookings and reports unscheduled
-ok 9 - automatic plan excludes busy teaching, lunch, holidays, existing bookings and reports unscheduled
+ok 17 - automatic plan excludes busy teaching, lunch, holidays, existing bookings and reports unscheduled
   ---
-  duration_ms: 4.402556
+  duration_ms: 3.918167
   type: 'test'
   ...
 # Subtest: date range and room validation boundaries
-ok 10 - date range and room validation boundaries
+ok 18 - date range and room validation boundaries
   ---
-  duration_ms: 0.489521
+  duration_ms: 0.291747
   type: 'test'
   ...
 # Subtest: preview then save verifies current state, creates pending, rejects stale preview, and fails closed if holidays fail
-ok 11 - preview then save verifies current state, creates pending, rejects stale preview, and fails closed if holidays fail
+ok 19 - preview then save verifies current state, creates pending, rejects stale preview, and fails closed if holidays fail
   ---
-  duration_ms: 8.693786
+  duration_ms: 6.186279
   type: 'test'
   ...
-# POST /api/auth/login 200 50ms
-# POST /api/teaching-schedule/import 400 1ms
+# POST /api/auth/login 200 55ms
+# POST /api/teaching-schedule/import 400 2ms
 # POST /api/teaching-schedule/import 200 1ms
 # GET /api/teaching-schedule 200 1ms
-# POST /api/availability 409 2ms
+# POST /api/availability 409 1ms
 # POST /api/defenses/plan 403 1ms
-# POST /api/auth/login 200 53ms
+# POST /api/auth/login 200 52ms
 # POST /api/groups 201 1ms
 # POST /api/teaching-schedule/import 403 1ms
-# GET /api/teaching-schedule 403 0ms
-# POST /api/auth/login 200 53ms
-# POST /api/defenses/plan 200 1ms
-# POST /api/defenses/generate 201 2ms
+# GET /api/teaching-schedule 403 1ms
+# POST /api/auth/login 200 38ms
+# POST /api/defenses/plan 200 2ms
+# POST /api/defenses/generate 201 1ms
 # GET /api/defenses 200 1ms
 # Subtest: HTTP import + automatic preview and save; role restrictions, validation and data ownership
-ok 12 - HTTP import + automatic preview and save; role restrictions, validation and data ownership
+ok 20 - HTTP import + automatic preview and save; role restrictions, validation and data ownership
   ---
-  duration_ms: 324.29027
+  duration_ms: 301.438685
   type: 'test'
   ...
-# (node:1121) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:1383) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: valid 30 minute boundary
-ok 13 - valid 30 minute boundary
+ok 21 - valid 30 minute boundary
   ---
-  duration_ms: 2.056119
+  duration_ms: 1.650445
   type: 'test'
   ...
 # Subtest: reject reversed time
-ok 14 - reject reversed time
+ok 22 - reject reversed time
   ---
-  duration_ms: 0.324778
+  duration_ms: 0.269935
   type: 'test'
   ...
 # Subtest: reject weekend
-ok 15 - reject weekend
+ok 23 - reject weekend
   ---
-  duration_ms: 0.18274
+  duration_ms: 0.144918
   type: 'test'
   ...
 # Subtest: reject past
-ok 16 - reject past
+ok 24 - reject past
   ---
-  duration_ms: 0.140276
+  duration_ms: 0.102113
   type: 'test'
   ...
 # Subtest: detect overlapping booking
-ok 17 - detect overlapping booking
+ok 25 - detect overlapping booking
   ---
-  duration_ms: 0.155018
+  duration_ms: 0.137456
   type: 'test'
   ...
 # Subtest: allow adjacent booking
-ok 18 - allow adjacent booking
+ok 26 - allow adjacent booking
   ---
-  duration_ms: 0.092186
+  duration_ms: 0.09333
   type: 'test'
   ...
 # Subtest: credential validation
-ok 19 - credential validation
+ok 27 - credential validation
   ---
-  duration_ms: 0.304248
+  duration_ms: 0.249725
   type: 'test'
   ...
 # Subtest: required length boundary and input type
-ok 20 - required length boundary and input type
+ok 28 - required length boundary and input type
   ---
-  duration_ms: 0.106977
+  duration_ms: 0.111387
   type: 'test'
   ...
 # Subtest: id and dates
-ok 21 - id and dates
+ok 29 - id and dates
   ---
-  duration_ms: 0.646472
+  duration_ms: 0.356454
   type: 'test'
   ...
 # Subtest: time validation edge
-ok 22 - time validation edge
+ok 30 - time validation edge
   ---
-  duration_ms: 0.458825
+  duration_ms: 0.444747
   type: 'test'
   ...
 # Subtest: password hash and verify
-ok 23 - password hash and verify
+ok 31 - password hash and verify
   ---
-  duration_ms: 202.751605
+  duration_ms: 214.483288
   type: 'test'
   ...
 # Subtest: valid and invalid transition
-ok 24 - valid and invalid transition
+ok 32 - valid and invalid transition
   ---
-  duration_ms: 0.274775
+  duration_ms: 0.336775
   type: 'test'
   ...
 # Subtest: group input validation
-ok 25 - group input validation
+ok 33 - group input validation
   ---
-  duration_ms: 0.209529
+  duration_ms: 0.383585
   type: 'test'
   ...
 # Subtest: record ownership and missing record
-ok 26 - record ownership and missing record
+ok 34 - record ownership and missing record
   ---
-  duration_ms: 0.393219
+  duration_ms: 0.48643
   type: 'test'
   ...
 # Subtest: calendar escapes punctuation and newline
-ok 27 - calendar escapes punctuation and newline
+ok 35 - calendar escapes punctuation and newline
   ---
-  duration_ms: 0.511944
+  duration_ms: 1.492559
   type: 'test'
   ...
 # Subtest: holiday API mocked resolved and cached
-ok 28 - holiday API mocked resolved and cached
+ok 36 - holiday API mocked resolved and cached
   ---
-  duration_ms: 1.136024
+  duration_ms: 1.190926
   type: 'test'
   ...
 # Subtest: holiday API rejected and bad year
-ok 29 - holiday API rejected and bad year
+ok 37 - holiday API rejected and bad year
   ---
-  duration_ms: 0.256418
+  duration_ms: 0.627411
   type: 'test'
   ...
 # Subtest: holiday HTTP and payload errors
-ok 30 - holiday HTTP and payload errors
+ok 38 - holiday HTTP and payload errors
   ---
-  duration_ms: 0.545253
+  duration_ms: 0.397837
   type: 'test'
   ...
-1..30
-# tests 30
+1..38
+# tests 38
 # suites 0
-# pass 30
+# pass 38
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 639.929712
+# duration_ms 1899.920254

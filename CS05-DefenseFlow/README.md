@@ -1,5 +1,5 @@
 # 1. DefenseFlow — CS-05 Capstone Defense Scheduling System
-A Node.js scheduling workspace for capstone groups, panel members and coordinators. **Live URL: pending actual deployment.** This repository is a locally tested implementation, not a claim of a hosted system.
+A Node.js scheduling workspace for capstone groups, panel members and coordinators. **Deployment:** Render service `defenseflow-psu` showed a successful v1.1 deployment on December 12, 2026 (user-provided screenshot). The v1.4 update is locally tested; its public URL and new deployment must be verified.
 
 ## 2. Problem, objectives and intended users
 Manual scheduling can lead to overlapping rooms, panel unavailability, inconsistent dates and difficulty tracking approval. DefenseFlow centralizes requests, validates proposed time windows, prevents conflicts, and lets students and panel members view confirmed schedules. Intended users: students (group registration and requests), panel members (availability and assigned defenses), coordinators (review, scheduling and decisions). Design assumptions: one assigned panelist per defense, weekdays 08:00–17:00 PHT, minimum 30 minutes, three defense rooms (Room 1–3), automatic scheduling excludes 12:00–13:00 lunch, no fees. Confirm the institutional policy with the instructor before treating these assumptions as official.
@@ -9,11 +9,15 @@ Manual scheduling can lead to overlapping rooms, panel unavailability, inconsist
 Premium UI update: role-aware sidebar, separate workspace views, real status metrics and upcoming approved defenses, mobile navigation, password visibility control, and persistent light/dark theme (including Architecture and Compare). [Update and verification](docs/UI_UPDATE.md).
 
 ![Dark dashboard](docs/screenshots/dashboard_dark.png)
-- Student registration, role-based login, hashed passwords and private authenticated records.
+- Student / Instructor dropdown; real email verification by emailed 8-digit code, then pending coordinator approval; one designated coordinator verifier; role-based login, hashed passwords and private authenticated records.
+- My Profile: optional photo, name and department editing, protected email/ID/role, password change and session revocation. Real identity changes require reapproval.
+- Separate synthetic demo and real-account modes; account review audit log. See [email verification setup](docs/EMAIL_VERIFICATION.md).
 - Group create/read/update/delete; defense request create/read/update/delete with role restrictions.
 - Panel CSV teaching schedule import (date,start,end), automatic free-window calculation, coordinator preview and batch generation of pending defense schedules, three fixed rooms.
 - Panel availability; pending/approved/declined/completed workflow; overlapping group, panel and room checks.
 - Philippine national public holiday lookup and blocking, with friendly errors; no booking if holiday verification is unavailable and there is no cached result.
+- Private notification inbox and unread bell; confirmed schedules, changes and cancellations notify the group owner, coordinator-linked verified students and assigned instructor. Brevo email queue retries up to three attempts; delivery status is visible to coordinators.
+- Installable PWA manifest, icons and service worker; offline fallback caches only public static files, not account data.
 - Search and status filter, responsive light/dark interface, approved schedule `.ics` export, architecture and Compare pages.
 
 ![Coordinator desktop dashboard](docs/screenshots/after_desktop.png)
@@ -23,16 +27,16 @@ Premium UI update: role-aware sidebar, separate workspace views, real status met
 See [Scheduling update and CSV workflow](docs/SCHEDULING_UPDATE.md). Dashboard screenshots from the previous premium UI are retained as historical comparison evidence.
 
 ## 4. Tech stack
-Node.js 22.13+ (tested on 22.16.0), JavaScript ES modules, Express 5, Helmet 8, Node built-ins (http, fs, path, crypto, sqlite, url), SQLite via `node:sqlite`, HTML/CSS/vanilla JS, Node `node:test` and `node:assert/strict`. Railway configuration supplied; actual deployment pending. Offline review adapter is a separate native HTTP adapter; it uses the same service and API handlers, not a replacement for Express on normal startup. SQLite operations are short synchronous calls in this small demo; file and external HTTP I/O use asynchronous calls. `node:sqlite` emits an experimental warning in Node 22.
+Node.js 22.13+ (tested on 22.16.0), JavaScript ES modules, Express 5, Helmet 8, Node built-ins (http, fs, path, crypto, sqlite, url), SQLite via `node:sqlite`, HTML/CSS/vanilla JS, Node `node:test` and `node:assert/strict`. Render is the selected host; v1.1 deployment was reported successful. v1.4 deployment pending. Offline review adapter is a separate native HTTP adapter; it uses the same service and API handlers, not a replacement for Express on normal startup. SQLite operations are short synchronous calls in this small demo; file and external HTTP I/O use asynchronous calls. `node:sqlite` emits an experimental warning in Node 22.
 
 ## 5. System architecture
 Open `/architecture` in the running application. Repository page: [docs/architecture.html](docs/architecture.html) (open through server for styles). Diagram:
 ```mermaid
 flowchart TD
-  A[Student / Panel / Coordinator] -->|HTTPS / HTML| B[Railway - deployment pending]
+  A[Student / Panel / Coordinator] -->|HTTPS / HTML| B[Render - v1.4 deployment pending]
   B --> C[Responsive frontend]
   C -->|fetch JSON / session cookie| D[Express + Helmet / custom middleware]
-  D --> E[API routes and scheduling services]
+  D --> E[Account verification, API routes and scheduling services]
   E -->|SQL transaction| F[(SQLite)]
   E -->|fetch / timeout / cache| G[Nager.Date v4]
   E --> H[Calendar ICS export]
@@ -60,10 +64,17 @@ JSON except 204 responses and calendar downloads. Error format: `{"error":"messa
 | Method | Path | Purpose | Request body | Sample response | Role |
 |---|---|---|---|---|---|
 | GET | /api/health | Health | — | `{"status":"ok"}` | Public |
-| POST | /api/auth/register | Student signup | `{"name":"Demo","email":"demo@example.test","password":"DemoPass123"}` | `{"id":61,"role":"student",...}` | Public |
+| GET | /api/auth/config | Public mode and email service availability | — | `{"demo":true,"email_verification":false,"mail_configured":false}` | Public |
+| POST | /api/auth/register | Student/instructor signup | `{"name":"Demo","email":"demo@example.test","password":"DemoPass1234","role":"student","school_id":"DEMO-001","department":"BSIT"}` | `{"id":61,"role":"student","status":"pending"}` | Public |
+| POST | /api/auth/verify-email | Verify emailed code | `{"email":"...","password":"...","code":"12345678"}` | `{"email_verified":true,"status":"pending"}` | Public with account credentials |
+| POST | /api/auth/resend-code | Send replacement code | `{"email":"...","password":"..."}` | `{"email_sent":true}` | Public with account credentials |
 | POST | /api/auth/login | Login | `{"email":"student01@example.test","password":"DefenseDemo!26"}` | `{"id":1,"role":"student",...}` + cookie | Public |
 | POST | /api/auth/logout | Logout | `{}` | 204 | Any |
-| GET | /api/me | Current account | — | `{"id":1,"role":"student",...}` | Signed in |
+| GET | /api/me | Current account | — | `{"id":1,"role":"student","status":"approved",...}` | Signed in |
+| PUT | /api/me | Edit own profile | `{"name":"Demo","department":"BSIT","photo":""}` | Updated profile | Signed in |
+| PUT | /api/me/password | Change password | `{"current_password":"OldPassword123","new_password":"NewPassword123"}` | 204; sessions revoked | Signed in |
+| GET | /api/account-verifications | List registrations | — | `[{"id":61,"status":"pending",...}]` | Designated verifier |
+| PATCH | /api/account-verifications/:id | Approve or reject account | `{"status":"approved"}` or rejection with reason | `{"id":61,"status":"approved"}` | Designated verifier |
 | GET | /api/panels | Panel list | — | `[{"id":21,"name":"Panel Demo 01"}]` | Signed in |
 | GET | /api/groups | Group list | — | `[{"id":1,"title":"Sample Capstone 01",...}]` | Student own / coordinator all; panel empty |
 | POST | /api/groups | New group | `{"title":"Demo capstone","members":"A, B"}` | `{"id":21,"title":"Demo capstone",...}` | Student |
@@ -77,19 +88,30 @@ JSON except 204 responses and calendar downloads. Error format: `{"error":"messa
 | POST | /api/teaching-schedule/import | Import teaching hours, recompute free windows | `{"csv":"date,start,end\n2030-01-07,09:00,11:00"}` | `{"days":1,"windows":2,...}` | Panel |
 | POST | /api/defenses/plan | Preview schedules | `{"from":"2030-01-07","to":"2030-01-08","duration":60}` | `{"proposed":[],"unscheduled":[],"preview":"..."}` | Coordinator |
 | POST | /api/defenses/generate | Save verified preview | Same fields plus `preview` from plan | `{"proposed":[],"unscheduled":[]}` | Coordinator |
-| GET | /api/defenses | Request board | — | `[{"id":1,"status":"approved",...}]` | Student own / panel assigned / coordinator all |
+| GET | /api/defenses | Request board | — | `[{"id":1,"status":"approved",...}]` | Student own or linked approved/completed / panel assigned / coordinator all |
 | POST | /api/defenses | Submit request | `{"group_id":1,"panel_id":21,"day":"2030-01-07","start":"09:00","end":"10:00","room":"Room 1","notes":"Demo"}` | `{"id":21,"status":"pending",...}` | Student/coordinator |
-| GET | /api/defenses/:id | Request details | — | `{"id":1,"status":"approved",...}` | Owner/assigned panel/coordinator |
+| GET | /api/defenses/:id | Request details | — | `{"id":1,"status":"approved",...}` | Owner/linked student (approved/completed)/assigned panel/coordinator |
 | PUT | /api/defenses/:id | Reschedule | Same fields as POST | `{"id":21,"status":"pending",...}` | Owner pending/coordinator |
 | PATCH | /api/defenses/:id/status | Review request | `{"status":"approved"}` | `{"id":21,"status":"approved",...}` | Coordinator |
 | DELETE | /api/defenses/:id | Delete request | — | 204 | Owner pending/coordinator |
-| GET | /api/defenses/:id/calendar | Calendar export | — | text/calendar | Owner/assigned panel/coordinator; approved/completed |
+| GET | /api/defenses/:id/calendar | Calendar export | — | text/calendar | Owner/linked student/assigned panel/coordinator; approved/completed |
 | GET | /api/holidays?year=2026 | National public holidays | — | `[{"date":"2026-01-01","name":"New Year's Day"}]` | Signed in |
+| GET | /api/notifications | Own notification inbox | — | `{unread,items}` | Authenticated |
+| PATCH | /api/notifications/:id/read | Read own notice | `{}` | 204 | Recipient |
+| PATCH | /api/notifications/read-all | Read all own notices | `{}` | 204 | Authenticated |
+| GET | /api/notification-delivery | Recent email delivery activity | — | `[{email_state,attempts,...}]` | Coordinator |
+| GET | /api/groups/:id/students | List linked students | — | `[{id,name,email}]` | Coordinator |
+| POST | /api/groups/:id/students | Link approved student | `{email}` | `[{id,name,email}]` (201) | Coordinator |
+| DELETE | /api/groups/:id/students/:studentId | Unlink student | — | 204 | Coordinator |
 
-Use `docs/api.http` with a REST client or Postman (manual proof pending). Automated fetch-based endpoint tests are in `test/api.test.js`.
+Use `docs/api.http` with a REST client or Postman (manual proof pending). Automated fetch-based endpoint tests are in `test/api.test.js`. Notification endpoint tests are in `test/notifications.test.js`.
 
 ## 8. External API and payment
-[Nager.Date Community v4](https://nagerholidays.com/api) · no key · `GET https://nagerholidays.com/api/v4/Holidays/PH/{year}`. Purpose: display Philippine national public holidays and reject national public holidays in scheduling. Five-second timeout, 24-hour per-year cache, concurrent request deduplication, stale-cache fallback and friendly 503 when no verified data is available. v3 is being retired 31 January 2027, so v4 is used. Live outbound API request could not be confirmed in the restricted review environment; tests mock success and failure. Test live before presentation. No payment: case study does not collect fees. Calendar files are locally generated, not an external API.
+[Nager.Date Community v4](https://nagerholidays.com/api) · no key · `GET https://nagerholidays.com/api/v4/Holidays/PH/{year}`. Purpose: display Philippine national public holidays and reject national public holidays in scheduling. Five-second timeout, 24-hour per-year cache, concurrent request deduplication, stale-cache fallback and friendly 503 when no verified data is available. v3 is being retired 31 January 2027, so v4 is used. Live outbound API request could not be confirmed in the restricted review environment; tests mock success and failure. Test live before presentation. 
+
+[Brevo transactional email API](https://developers.brevo.com/reference/send-transac-email) · private key · POST `https://api.brevo.com/v3/smtp/email`. Delivers email verification codes and confirmed schedule notices in real-account mode; mocked delivery tests only. See [email verification setup](docs/EMAIL_VERIFICATION.md).
+
+No payment: case study does not collect fees. Calendar files are locally generated, not an external API.
 
 ## 9. Installation and run
 Install Node.js 22 LTS or newer (22.13+). Extract ZIP, open `CS05-DefenseFlow` in VS Code, then PowerShell:
@@ -109,15 +131,24 @@ Open http://localhost:3000. To use watch mode, stop the server with Ctrl+C and r
 | DATABASE_PATH | ./data/defenseflow.sqlite | Local SQLite file; set persistent mount path on hosting |
 | APP_ORIGIN | blank locally | Optional exact HTTPS origin in deployment for CSRF protection |
 | AUTO_SEED | true | Auto-create synthetic sample data only when database is empty |
+| DEMO_MODE | true locally; false for real use | Isolate synthetic and institutional accounts |
+| BREVO_API_KEY | blank | Private Brevo transactional email API key (real mode) |
+| MAIL_FROM_EMAIL | blank | Verified Brevo sender address (real mode) |
+| VERIFIER_EMAIL | blank | Dedicated real account email (real mode) |
+| VERIFIER_PASSWORD | blank | First-start secret; never commit actual value |
+| VERIFIER_NAME | Account Verifier | Display name |
 
 `OFFLINE_REVIEW=true` is an optional process-only diagnostic flag, not a deployment variable. `.env` and local database files are gitignored. Demo account password is for synthetic accounts only; no real account or API secrets are provided. Do not use this demo database for real student information.
 
 ## 11. Database setup and sample data
 `npm run seed` is repeatable. Server seeds an empty DB by default. Schema in `src/db/database.js`:
-- users (id, name, unique email, password hash, role)
+- users (id, name, unique email, password hash, role, status, school ID, department, photo, email verification timestamp, verifier and review metadata)
+- email_challenges (user ID, salted code hash, expiry, sent time, failed attempts)
 - groups (id, title, members, owner_id → users)
 - defenses (id, group_id → groups, panel_id → users, day, start, end, room, status, notes)
 - availability (id, panel_id → users, day, start, end)
+- group_students (group_id → groups, user_id → users; verified student membership)
+- notifications (recipient user, defense ID snapshot, event, message, read timestamp, queued email state and retry metadata)
 - teaching_imports (panel_id → users, day, busy_json; unique panel/date)
 
 | Sample users | Count | Example login |
@@ -134,16 +165,20 @@ Open http://localhost:3000. To use watch mode, stop the server with Ctrl+C and r
 | defenses | 20 |
 | availability | 20 |
 | teaching_imports | 20 |
+| group_students | 20 synthetic links |
+| notifications | 42 synthetic notices on fresh demo seed |
 
-All records use fictional identities, no real personal data. The seed uses relative future weekdays and skips selected fixed holidays; seed data is synthetic and not live-API verified. Seed script should not be used to restore intentionally deleted demo records on a real production database. Password hashes are salted scrypt; sessions are memory-only and expire after 8 hours.
+Seed records use fictional identities, no real personal data. Demo logins work only in demo mode. Real-mode sample records are excluded from live scheduling. Account reviews are recorded only when actually performed; no fake approval history is seeded. The seed uses relative future weekdays and skips selected fixed holidays; seed data is synthetic and not live-API verified. Seed script should not be used to restore intentionally deleted demo records on a real production database. Password hashes are salted scrypt; sessions are memory-only and expire after 8 hours.
 
 ## 12. Testing
-Run `npm test`. 30 passing tests recorded locally on Node 22.16.0; coverage includes timing boundaries, invalid dates, overlap, validation, password verification, access permissions, status transitions, calendar escaping, mocked holiday success/failure/cache, seed counts, teaching imports, three-room generation, stale preview protection and HTTP workflow (201, 204, 400, 401, 403, 404, 409). Test suite uses Express if dependencies can be imported; otherwise it explicitly falls back to the native review adapter. The local run used the fallback because npm DNS access was blocked. Complete per-function positive/negative/boundary coverage is not established; expand tests as needed. [Actual output](docs/test-results.txt).
+Run `npm test`. 38 passing tests recorded locally on Node 22.16.0; coverage includes timing boundaries, invalid dates, overlap, validation, password verification, access permissions, status transitions, calendar escaping, mocked holiday success/failure/cache, seed counts, teaching imports, three-room generation, stale preview protection, account verification, migration, demo isolation, profile editing, password changes, session invalidation notification privacy, group membership access, confirmation/reschedule/cancel events, mocked schedule email delivery and retry, PWA asset HTTP responses, and HTTP workflow (201, 204, 400, 401, 403, 404, 409). Test suite uses Express if dependencies can be imported; otherwise it explicitly falls back to the native review adapter. The local run used the fallback because npm DNS access was blocked. Complete per-function positive/negative/boundary coverage is not established; expand tests as needed. [Actual output](docs/test-results.txt).
 
 Previous premium UI test screenshot (20 tests): ![Historical test output](docs/screenshots/test-results.png)
 
 ## 13. Deployment
-Railway configuration included. No live URL or free-tier availability is claimed. Push to the group's GitHub repo, create a Railway project from the repo, set start command `npm start`, configure PORT (platform-provided), AUTO_SEED=true, APP_ORIGIN after generating a public domain, and DATABASE_PATH=/data/defenseflow.sqlite if a volume mounted at /data is available. Without durable volume, restarts may reset SQLite; confirm plan limits and use demo data only. Test `/api/health`, registration, role logins, holiday API, schedule CRUD, approval, calendar and mobile UI. Add the confirmed URL to README, GitHub About and the sign-up sheet. See [completion checklist](docs/SUBMISSION_CHECKLIST.md).
+Render Web Service (Node 22.13+, build `npm install`, start `npm start`, health path `/api/health`). The v1.1 deployment screenshot showed a successful deployment and HTTP 200 health check. v1.4 has not been redeployed or externally verified. Set the environment variables from section 10 and [email verification setup](docs/EMAIL_VERIFICATION.md) **before** pushing. A free Render filesystem is ephemeral: use synthetic demo data only; do not accept real school records without durable storage. Verify health, registration approval, profile, role login, holiday API, scheduling and mobile UI. Add the confirmed URL to README, GitHub About and the sign-up sheet.
+
+See [v1.4 notification and PWA setup](docs/NOTIFICATIONS_PWA.md) for exact rollout and smoke-test instructions.
 
 ## 14. AI Slop vs. engineered comparison
 Initial baseline prompt: “Create a simple capstone defense scheduling dashboard.” A generated intentionally unreviewed baseline artifact is in `ai-slop/`; do not deploy it. The final implementation was generated and tested with ChatGPT; the group must personally review and document their own engineering changes before presenting. The baseline is not a claim of prior group work. Screenshots use matching viewport sizes. In this environment Chromium URL navigation was restricted, so the final UI was rendered with its real HTML/CSS/JS and a test bridge to the running local API, not a direct hosted browser session. Baseline screenshots are actual HTML renders. Re-capture screenshots directly from your local/deployed browser after install.
