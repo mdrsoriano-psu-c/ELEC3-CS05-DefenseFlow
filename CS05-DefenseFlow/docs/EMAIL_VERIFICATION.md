@@ -1,21 +1,19 @@
-# DefenseFlow v1.3 — Email verification
+# DefenseFlow — Link-based email verification
 
-Real-account registration accepts any valid-format accessible email, including Gmail, Outlook, Yahoo and institutional addresses. The user must explicitly select Student or Instructor. School ID and department remain required for the designated coordinator's manual identity review. Email ownership does not prove enrollment or employment.
+Register a Student or Instructor account with a real accessible email. The server sends an expiring verification link through Brevo. Open the link, click Verify email, then return to sign in after the designated coordinator approves the identity. No OTP or numeric code is entered. Email ownership does not establish school enrollment or employment.
 
-## Render settings
+## Configuration
 
-Use DEMO_MODE=true for synthetic sample accounts (no real email). To enable actual email registration set DEMO_MODE=false, AUTO_SEED=false, NODE_ENV=production, APP_ORIGIN to the exact Render URL, VERIFIER_EMAIL to a dedicated unused email, VERIFIER_NAME and VERIFIER_PASSWORD (unique private password of at least 12 characters), BREVO_API_KEY and MAIL_FROM_EMAIL. INSTITUTION_DOMAIN is obsolete. Existing real verifier credentials remain unchanged if a persistent database already contains one. Do not commit secrets. Back up before migration; Render Free's filesystem is ephemeral and unsuitable for real student or instructor data. Keep demo and real records separate.
-
-Create a Brevo account, activate transactional sending, verify your sender and authenticate its domain when applicable. Use the verified sender address for MAIL_FROM_EMAIL. See https://help.brevo.com/hc/en-us/articles/208836149-Create-a-new-sender-From-name-and-From-email and https://developers.brevo.com/docs/send-a-transactional-email. Recipient email addresses need not be from the sender's domain. Free sender domains may be rewritten or rejected by providers; use an authenticated sender for reliable delivery. No email API key is supplied in this ZIP.
+Keep the synthetic demo service on DEMO_MODE=true and AUTO_SEED=true. It does not send real email and cannot register real addresses. For a separate real-account service set DEMO_MODE=false, AUTO_SEED=false, NODE_ENV=production, APP_ORIGIN to the exact public HTTPS origin (no path), BREVO_API_KEY to a private, rotated key with transactional email sending permission, MAIL_FROM_EMAIL to a verified sender, and VERIFIER_EMAIL / VERIFIER_PASSWORD / VERIFIER_NAME to the dedicated verifier. Authorize the real service outbound IP ranges in Brevo as supported. Do not publish credentials. Back up records before changes. Render Free SQLite is ephemeral; do not use it for durable real student records.
 
 ## Flow and security
 
-1. Register, choose Student or Instructor, and supply email, password, name, school ID and program/department. A pending account is created.
-2. The server requests a Brevo email with a random 8-digit code. It stores only a salted scrypt hash of the code. It expires after 10 minutes and allows five incorrect attempts. Resend requires the account password and a 60-second cooldown; replacement invalidates the prior code. IP, per-account and global request limits are applied in memory; restart resets these request limits, not SQLite code attempts.
-3. Enter email, password and code on the verification form. If delivery failed, use Resend code. No email verification status is granted on provider failure.
-4. Coordinator checks identity; cannot approve real accounts until email is verified. Users cannot sign in until both steps are done. Existing non-demo, non-verifier accounts are moved to pending during the migration and must verify their email again. Demo accounts and designated secret-provisioned verifier are exempt from OTP.
-5. Account verification list displays email status and prevents premature approval. Profile editing and all scheduling features are retained.
+- Registration creates a pending account and requests a verification email. Provider failures leave it pending and show a resend option.
+- The token is generated from 32 cryptographically random bytes. Only a SHA-256 digest with a link prefix is stored in the existing email_challenges table. The link expires after 30 minutes. Resend requires email/password and has a 60-second cooldown; it invalidates the previous link. Existing OTP challenges are not accepted; request a replacement link.
+- The link goes to /verify-email#token=...; the fragment is removed from browser history after reading it. The landing page uses explicit confirmation via POST /api/auth/verify-email so a normal email link preview does not consume the token. Successful verification consumes the token atomically and does not create a login session or change role/approval state.
+- POST /api/auth/resend-link resends with account credentials. Rate limits apply. Coordinator approval and normal password login still apply. Existing approved accounts and demo accounts are unchanged.
+- A provider HTTP acceptance is not proof of inbox delivery. Check Brevo delivery logs and the test inbox; API authorization and IP restrictions must still be resolved.
 
-## Tests and limits
+## Testing
 
-Run npm test. Mock delivery tests cover successful verification, wrong code, approval gating, expiry, retry limit, resend and provider failure. Live email delivery and browser UI are not verified here. SMTP activation, sender acceptance, spam filtering, durable storage, and real production security review are still needed. No MFA or automatic school-record validation is provided. Use only synthetic academic data on ephemeral Render Free storage.
+Run npm test. Tests cover mocked email, invalid/expired/replaced/reused links, provider failure, HTTPS origin validation and account approval/access gating. Actual Brevo delivery, browser behavior and deployment must be tested separately.

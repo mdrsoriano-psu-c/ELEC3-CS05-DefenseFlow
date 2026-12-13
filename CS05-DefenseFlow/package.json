@@ -10,7 +10,7 @@
     "prestart": "npm install",
     "start": "node src/server.js",
     "dev": "node --watch --env-file=.env src/server.js",
-    "test": "node --test",
+    "test": "node --test --test-concurrency=1",
     "seed": "node src/db/seed.js",
     "test:slop": "node --test ai-slop/baseline.spec.mjs"
   },
