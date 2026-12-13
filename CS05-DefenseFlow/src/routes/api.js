@@ -33,6 +33,15 @@ export function apiRouter(db,holiday,mailer=createMailer()){const sessions=new M
  if(path==='/api/me'&&method==='PUT'){const updated=updateProfile(db,user,await body());if(updated.status!=='approved'){revoke(user.id);res.setHeader('Set-Cookie',cookie('',0));}return send(200,updated);}
  if(path==='/api/me/password'&&method==='PUT'){limit('password:'+user.id,8);changePassword(db,user,await body());revoke(user.id);res.setHeader('Set-Cookie',cookie('',0));return send(204);}
  if(path==='/api/account-verifications'&&method==='GET')return send(200,listReviews(db,user));
+ // Read-only profile directory. Same designated-verifier and account-scope guard as approvals.
+ const profileMatch=path.match(/^\/api\/user-profiles\/(\d+)$/);
+ if(profileMatch&&method==='GET'){
+  if(!canVerify(user))throw new HttpError(403,'Only the designated coordinator can view user profiles.');
+  const profile=one(db,"SELECT id,name,email,role,school_id,department,status,photo,email_verified_at,reviewed_at FROM users WHERE id=? AND role IN ('student','panel') AND (email LIKE '%@example.test')=?",idValue(profileMatch[1]),Number(demoMode()));
+  if(!profile)throw new HttpError(404,'Profile not found.');
+  return send(200,profile);
+ }
+
  const review=path.match(/^\/api\/account-verifications\/(\d+)$/);if(review&&method==='PATCH')return send(200,reviewAccount(db,user,idValue(review[1]),await body()));
  if(path==='/api/panels'&&method==='GET')return send(200,all(db,"SELECT id,name FROM active_users WHERE role='panel' ORDER BY name"));
  if(path==='/api/holidays'&&method==='GET')return send(200,await holiday.get(Number(url.searchParams.get('year'))));
