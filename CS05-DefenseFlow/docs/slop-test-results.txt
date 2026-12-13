@@ -1,80 +1,76 @@
-
-> cs05-defenseflow@1.0.0 test:slop
-> node --test ai-slop/baseline.spec.mjs
-
-TAP version 13
+﻿TAP version 13
 # Subtest: valid 30 minute boundary
 ok 1 - valid 30 minute boundary
   ---
-  duration_ms: 0.904128
+  duration_ms: 2.6675
   type: 'test'
   ...
 # Subtest: reject reversed time
 not ok 2 - reject reversed time
   ---
-  duration_ms: 2.023223
+  duration_ms: 1.8918
   type: 'test'
-  location: '/mnt/data/CS05-DefenseFlow/docs/window-contract.js:4:1'
+  location: 'C:\\Users\\Admin\\Downloads\\CS05-DefenseFlow-Scheduling-Update\\CS05-DefenseFlow\\docs\\window-contract.js:4:1'
   failureType: 'testCodeFailure'
   error: 'Missing expected exception.'
   code: 'ERR_ASSERTION'
   name: 'AssertionError'
   operator: 'throws'
   stack: |-
-    TestContext.<anonymous> (file:///mnt/data/CS05-DefenseFlow/docs/window-contract.js:4:40)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+    TestContext.<anonymous> (file:///C:/Users/Admin/Downloads/CS05-DefenseFlow-Scheduling-Update/CS05-DefenseFlow/docs/window-contract.js:4:40)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
   ...
 # Subtest: reject weekend
 not ok 3 - reject weekend
   ---
-  duration_ms: 0.167666
+  duration_ms: 0.3276
   type: 'test'
-  location: '/mnt/data/CS05-DefenseFlow/docs/window-contract.js:5:1'
+  location: 'C:\\Users\\Admin\\Downloads\\CS05-DefenseFlow-Scheduling-Update\\CS05-DefenseFlow\\docs\\window-contract.js:5:1'
   failureType: 'testCodeFailure'
   error: 'Missing expected exception.'
   code: 'ERR_ASSERTION'
   name: 'AssertionError'
   operator: 'throws'
   stack: |-
-    TestContext.<anonymous> (file:///mnt/data/CS05-DefenseFlow/docs/window-contract.js:5:34)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+    TestContext.<anonymous> (file:///C:/Users/Admin/Downloads/CS05-DefenseFlow-Scheduling-Update/CS05-DefenseFlow/docs/window-contract.js:5:34)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
   ...
 # Subtest: reject past
 not ok 4 - reject past
   ---
-  duration_ms: 0.279797
+  duration_ms: 0.372
   type: 'test'
-  location: '/mnt/data/CS05-DefenseFlow/docs/window-contract.js:6:1'
+  location: 'C:\\Users\\Admin\\Downloads\\CS05-DefenseFlow-Scheduling-Update\\CS05-DefenseFlow\\docs\\window-contract.js:6:1'
   failureType: 'testCodeFailure'
   error: 'Missing expected exception.'
   code: 'ERR_ASSERTION'
   name: 'AssertionError'
   operator: 'throws'
   stack: |-
-    TestContext.<anonymous> (file:///mnt/data/CS05-DefenseFlow/docs/window-contract.js:6:31)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+    TestContext.<anonymous> (file:///C:/Users/Admin/Downloads/CS05-DefenseFlow-Scheduling-Update/CS05-DefenseFlow/docs/window-contract.js:6:31)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
   ...
 # Subtest: detect overlapping booking
 not ok 5 - detect overlapping booking
   ---
-  duration_ms: 0.592382
+  duration_ms: 1.0137
   type: 'test'
-  location: '/mnt/data/CS05-DefenseFlow/docs/window-contract.js:7:1'
+  location: 'C:\\Users\\Admin\\Downloads\\CS05-DefenseFlow-Scheduling-Update\\CS05-DefenseFlow\\docs\\window-contract.js:7:1'
   failureType: 'testCodeFailure'
   error: |-
     Expected values to be strictly equal:
@@ -87,18 +83,18 @@ not ok 5 - detect overlapping booking
   actual: false
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (file:///mnt/data/CS05-DefenseFlow/docs/window-contract.js:7:46)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+    TestContext.<anonymous> (file:///C:/Users/Admin/Downloads/CS05-DefenseFlow-Scheduling-Update/CS05-DefenseFlow/docs/window-contract.js:7:46)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
   ...
 # Subtest: allow adjacent booking
 ok 6 - allow adjacent booking
   ---
-  duration_ms: 0.115288
+  duration_ms: 0.3286
   type: 'test'
   ...
 1..6
@@ -109,4 +105,4 @@ ok 6 - allow adjacent booking
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 80.445743
+# duration_ms 145.6618
